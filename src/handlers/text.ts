@@ -1,23 +1,16 @@
 import { Composer } from "grammy";
-import { decode } from "../converter";
+import { extractCommandInput, replyDecodedText } from "./utils";
 
 const composer = new Composer();
 
 composer.command("text", async (ctx) => {
-  let input;
-
-  if (ctx.message?.reply_to_message) {
-    input =
-      ctx.message.reply_to_message.text || ctx.message.reply_to_message.caption;
-  } else {
-    input = ctx.message?.text.slice(
-      ctx.message.text.split(" ", 1)[0].length + 1,
-      ctx.message.text.length
-    );
+  const input = extractCommandInput(ctx);
+  if (!input) {
+    await ctx.reply("Usage: /text <morse code>\nOr reply to a message with /text.");
+    return;
   }
 
-  if (!input) return;
-  await ctx.reply(decode(input));
+  await replyDecodedText(ctx, input);
 });
 
 export default composer;
