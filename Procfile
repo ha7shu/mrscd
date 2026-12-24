@@ -1,1 +1,1 @@
-worker: node dist
+worker: node dist/index.js
